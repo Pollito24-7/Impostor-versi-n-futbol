@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impostor Futbol</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #222;
+      color: #fff;
+      text-align: center;
+    }
+    #card {
+      background: #333;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+      max-width: 360px;
+    }
+    button, select {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover, select:hover {
+      background: #45a049;
+    }
+    select {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+  <div id="card">
+    <h2 id="message">Configura la partida</h2>
+    <label for="numJugadores">Cantidad de jugadores:</label><br>
+    <select id="numJugadores">
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+      <option value="9">9</option>
+      <option value="10">10</option>
+    </select><br><br>
+
+    <label for="numImpostores">Cantidad de impostores:</label><br>
+    <select id="numImpostores">
+      <option value="1">1</option>
+      <option value="2">2</option>
+    </select><br><br>
+
+    <button onclick="iniciarJuego()">Iniciar</button>
+  </div>
+
+  <script>
+    const futbolistas = [
+      // Paraguay
+      "Julio Enciso", "Miguel Almirón", "Óscar Cardozo", "Derlis González", "Roque Santa Cruz",
+      // Argentina
+      "Paulo Dybala", "Ángel Di María", "Lautaro Martínez", "Enzo Fernández", "Rodrigo De Paul",
+      // Brasil
+      "Casemiro", "Alisson Becker", "Gabriel Jesus", "Raphinha", "Rodrygo",
+      // España
+      "Pedri", "Gavi", "Álvaro Morata", "Ferran Torres", "Ansu Fati",
+      // Inglaterra
+      "Harry Kane", "Phil Foden", "Marcus Rashford", "Bukayo Saka", "Declan Rice",
+      // Alemania
+      "Joshua Kimmich", "Jamal Musiala", "Kai Havertz", "Leroy Sané", "Ilkay Gündogan",
+      // Francia
+      "Kylian Mbappé", "Antoine Griezmann", "Kingsley Coman", "Ousmane Dembélé", "Aurélien Tchouaméni",
+      // Italia
+      "Federico Chiesa", "Marco Verratti", "Sandro Tonali", "Nicolo Barella", "Ciro Immobile",
+      // Retro cracks
+      "Ronaldinho", "Juan Román Riquelme", "David Beckham", "Xavi Hernández", "Andrea Pirlo"
+    ];
+
+    let roles = [];
+    let jugadorSecreto = "";
+    let index = 0;
+    let showingRole = false;
+
+    function iniciarJuego() {
+      const numJugadores = parseInt(document.getElementById("numJugadores").value);
+      const numImpostores = parseInt(document.getElementById("numImpostores").value);
+
+      // Reiniciar valores
+      index = 0;
+      showingRole = false;
+      roles = [];
+
+      // Elegir jugador secreto
+      jugadorSecreto = futbolistas[Math.floor(Math.random() * futbolistas.length)];
+
+      // Crear array de roles
+      for (let i = 0; i < numJugadores; i++) {
+        roles.push("Conoce al jugador");
+      }
+      for (let j = 0; j < numImpostores; j++) {
+        roles[j] = "Impostor";
+      }
+      // Mezclar roles
+      roles = roles.sort(() => Math.random() - 0.5);
+
+      // Cambiar UI al modo de juego
+      document.getElementById("message").innerText = "Pasa el celular al jugador 1";
+      document.querySelector("button").innerText = "Ver mi rol";
+      document.querySelector("button").setAttribute("onclick", "showRole()");
+      document.getElementById("numJugadores").style.display = "none";
+      document.getElementById("numImpostores").style.display = "none";
+    }
+
+    function showRole() {
+      const message = document.getElementById("message");
+      const btn = document.querySelector("button");
+
+      if (!showingRole && index < roles.length) {
+        if (roles[index] === "Impostor") {
+          message.innerText = "Eres el IMPOSTOR. No sabes quién es.";
+        } else {
+          message.innerText = "El jugador secreto es: " + jugadorSecreto;
+        }
+        btn.innerText = "Siguiente";
+        showingRole = true;
+      } else if (showingRole) {
+        index++;
+        if (index < roles.length) {
+          message.innerText = "Pasa el celular al jugador " + (index + 1);
+          btn.innerText = "Ver mi rol";
+          showingRole = false;
+        } else {
+          message.innerText = "¡Todos ya vieron su rol!";
+          btn.style.display = "none";
+        }
+      }
+    }
+  </script>
+</body>
+</html>
